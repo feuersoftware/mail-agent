@@ -1,16 +1,18 @@
 version: 2
+
+# All version updates arrive together as one pull request per week, across every ecosystem below.
+# Every update type is included, because updates left out of a multi-ecosystem group may not be
+# proposed at all. Security updates are not part of this and still arrive on their own.
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: weekly
+
 updates:
   - package-ecosystem: nuget
     directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      microsoft:
-        patterns: ["Microsoft.*", "System.*"]
-        exclude-patterns: ["Microsoft.NET.Test.Sdk"]
-      tests:
-        patterns: ["xunit*", "coverlet*", "Microsoft.NET.Test.Sdk"]
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
     # MailAgent targets net9.0 and already uses the .NET 10 packages. Versions from 11 on belong to
     # .NET 11 (Serilog.Extensions.* 11 pulls in Microsoft.Extensions.* 11). Raise the bound when the
     # project moves to a newer .NET version.
@@ -32,5 +34,5 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
