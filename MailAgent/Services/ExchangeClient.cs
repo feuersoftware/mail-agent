@@ -50,7 +50,7 @@ namespace FeuerSoftware.MailAgent.Services
             // We have nothing to dispose here.
         }
 
-        public async Task<IEnumerable<(MimeMessage message, string id)>> GetUnseenMails(CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<(MimeMessage message, string id)>> GetUnseenMails(MailFilter filter, CancellationToken cancellationToken = default)
         {
             try
             {
@@ -87,6 +87,22 @@ namespace FeuerSoftware.MailAgent.Services
                     using (var stream = new MemoryStream(messageData, false))
                     {
                         message = await MimeMessage.LoadAsync(stream, cancellationToken);
+                    }
+
+                    // Filter on the MIME headers: EWS item properties may carry an internal X500 sender address instead of SMTP.
+                    var (subject, sender) = MailFilter.GetSubjectAndSender(message.Headers);
+
+                    if (!filter.Matches(subject, sender))
+                    {
+                        // Leave it unread within the grace period: another site or system sharing this mailbox may still need it.
+                        if (MailFilter.IsPastGracePeriod(item.DateTimeReceived, DateTimeOffset.Now))
+                        {
+                            item.IsRead = true;
+                            await item.Update(ConflictResolutionMode.AutoResolve).WaitAsync(cancellationToken);
+                            _log.LogInformation($"Mail with subject '{subject}' and sender '{sender}' does not match {filter}. Ignored and marked as read.");
+                        }
+
+                        continue;
                     }
 
                     eMails.Add((message, item.Id.UniqueId));
