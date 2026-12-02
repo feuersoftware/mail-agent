@@ -1,13 +1,36 @@
 version: 2
 updates:
-  - package-ecosystem: "nuget"
-    directory: "/MailAgent"
+  - package-ecosystem: nuget
+    directory: /
     schedule:
-      interval: "weekly"
+      interval: weekly
     open-pull-requests-limit: 5
-    # Optionally add reviewers, labels, or auto-merge rules here
-    # reviewers:
-    #   - your-team
-    # labels:
-    #   - dependencies
+    groups:
+      microsoft:
+        patterns: ["Microsoft.*", "System.*"]
+        exclude-patterns: ["Microsoft.NET.Test.Sdk"]
+      tests:
+        patterns: ["xunit*", "coverlet*", "Microsoft.NET.Test.Sdk"]
+    # MailAgent targets net9.0 and already uses the .NET 10 packages. Versions from 11 on belong to
+    # .NET 11 (Serilog.Extensions.* 11 pulls in Microsoft.Extensions.* 11). Raise the bound when the
+    # project moves to a newer .NET version.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        versions: [">= 11"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        versions: [">= 11"]
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: [">= 11"]
+      - dependency-name: "System.*"
+        versions: [">= 11"]
+      - dependency-name: "Npgsql.*"
+        versions: [">= 11"]
+      - dependency-name: "Serilog.Extensions.*"
+        versions: [">= 11"]
+      - dependency-name: "Serilog.Settings.Configuration"
+        versions: [">= 11"]
 
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
