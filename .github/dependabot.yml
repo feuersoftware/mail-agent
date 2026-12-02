@@ -1,8 +1,8 @@
 version: 2
 
 # All version updates arrive together as one pull request per week, across every ecosystem below.
-# Every update type is included: Dependabot does not propose updates left out of a multi-ecosystem
-# group at all. Security updates are not part of this and still arrive on their own.
+# Every update type is included, because updates left out of a multi-ecosystem group may not be
+# proposed at all. Security updates are not part of this and still arrive on their own.
 multi-ecosystem-groups:
   dependencies:
     schedule:
