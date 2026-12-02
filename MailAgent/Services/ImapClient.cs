@@ -56,7 +56,7 @@ namespace FeuerSoftware.MailAgent.Services
             }
 
             // Fetch only the raw header block first; download full messages only for mails that match the filters.
-            var summaries = await inbox.FetchAsync(mailIds, MessageSummaryItems.Headers | MessageSummaryItems.UniqueId, cancellationToken);
+            var summaries = await inbox.FetchAsync(mailIds, MessageSummaryItems.Headers | MessageSummaryItems.UniqueId | MessageSummaryItems.InternalDate, cancellationToken);
 
             // The server may send unsolicited FETCH responses; only handle the unread mails we asked for.
             var requestedIds = new HashSet<UniqueId>(mailIds);
@@ -71,10 +71,12 @@ namespace FeuerSoftware.MailAgent.Services
                 {
                     matchingIds.Add(summary.UniqueId);
                 }
-                else
+                else if (MailFilter.IsPastGracePeriod(summary.InternalDate, DateTimeOffset.Now))
                 {
                     ignored.Add((summary.UniqueId, subject, sender));
                 }
+
+                // Otherwise leave it unread for now: another site or system sharing this mailbox may still need it.
             }
 
             // Mark ignored mails as read before downloading, so a failing download can't make them reappear (and be logged) on the next poll.

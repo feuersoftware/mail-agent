@@ -94,9 +94,14 @@ namespace FeuerSoftware.MailAgent.Services
 
                     if (!filter.Matches(subject, sender))
                     {
-                        _log.LogInformation($"Mail with subject '{subject}' and sender '{sender}' does not match {filter}. Ignore and mark as read.");
-                        item.IsRead = true;
-                        await item.Update(ConflictResolutionMode.AutoResolve).WaitAsync(cancellationToken);
+                        // Leave it unread within the grace period: another site or system sharing this mailbox may still need it.
+                        if (MailFilter.IsPastGracePeriod(item.DateTimeReceived, DateTimeOffset.Now))
+                        {
+                            item.IsRead = true;
+                            await item.Update(ConflictResolutionMode.AutoResolve).WaitAsync(cancellationToken);
+                            _log.LogInformation($"Mail with subject '{subject}' and sender '{sender}' does not match {filter}. Ignored and marked as read.");
+                        }
+
                         continue;
                     }
 

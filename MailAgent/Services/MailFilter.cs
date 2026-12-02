@@ -16,6 +16,19 @@ namespace FeuerSoftware.MailAgent.Services
             _senderFilter = senderFilter;
         }
 
+        /// <summary>
+        /// How long a non-matching mail stays unread before it is marked as read. Another site or system sharing
+        /// the mailbox (e.g. one control-centre mailbox with different subject filters) must see it first.
+        /// </summary>
+        public static readonly TimeSpan IgnoredMailGracePeriod = TimeSpan.FromMinutes(15);
+
+        /// <summary>
+        /// True once a non-matching mail may be marked as read. Uses the server receive time, not the Date header,
+        /// so a sender's wrong clock can't shorten the grace period. Unknown receive time = never.
+        /// </summary>
+        public static bool IsPastGracePeriod(DateTimeOffset? receivedAt, DateTimeOffset now)
+            => receivedAt is not null && now - receivedAt.Value > IgnoredMailGracePeriod;
+
         public bool Matches(string? subject, string? sender)
             => Matches(subject, sender, _subjectFilter, _senderFilter);
 
