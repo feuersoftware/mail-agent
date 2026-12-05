@@ -20,7 +20,7 @@ jobs:
       release_version: ${{ steps.set_version.outputs.release_version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Ensure tag commit is on main
         shell: bash
         run: |
@@ -78,13 +78,13 @@ jobs:
             rid: linux-arm64
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '9.0.x'
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json') }}-${{ hashFiles('**/*.csproj') }}
@@ -144,7 +144,7 @@ jobs:
           Compress-Archive -Path (Join-Path $artifactDir '*') -DestinationPath $zipPath -Force
           echo "zip_path=$zipPath" >> $env:GITHUB_OUTPUT
       - name: Upload ZIP artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mail-agent-${{ needs.version.outputs.release_version }}-${{ matrix.rid }}
           path: release/mail-agent-${{ needs.version.outputs.release_version }}-${{ matrix.rid }}.zip
@@ -155,9 +155,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: build_artifacts
       - name: Generate SHA256 checksums
@@ -173,7 +173,7 @@ jobs:
           for z in "${ZIP_FILES[@]}"; do sha256sum "$z" | awk '{print tolower($1)"  "$2}' >> "$OUT_FILE"; done
           echo "checksums_file=$OUT_FILE" >> $GITHUB_OUTPUT
       - name: Upload checksums
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: integrity-assets
           path: build_artifacts/checksums.sha256.txt
@@ -184,9 +184,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: downloaded_artifacts
       - name: Create release (auto-generated notes)
@@ -209,7 +209,7 @@ jobs:
             gh release create "$tag" "${files[@]}" $checksums --title "mail-agent v$ver" --generate-notes
           fi
       - name: Upload final artifacts bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-assets-${{ needs.version.outputs.release_version }}
           path: downloaded_artifacts
